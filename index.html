@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A192F" />
+  <title>LezaNek — Marché Inversé & Vitrine PRO RDC</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="onboardingOverlay" class="overlay hidden">
+  <div class="modal">
+    <div id="step1">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;"><div class="logo-ln">LN</div><div><h2>Bienvenue sur LezaNek</h2><p class="sub" style="margin:0;">100% République Démocratique du Congo</p></div></div>
+      <div class="form-group"><label>1. Province (26 provinces RDC) *</label><select id="obProvince" class="form-control" onchange="populateCities('obProvince','obCity')"></select></div>
+      <div class="form-group"><label>2. Ville ou Centre urbain *</label><select id="obCity" class="form-control"></select></div>
+      <button class="btn btn-orange" style="width:100%;padding:13px;" onclick="goToStep(2)">Continuer →</button>
+    </div>
+    <div id="step2" class="hidden">
+      <h2>Inscription Rapide (Sans SMS)</h2>
+      <p class="sub">Zéro frais OTP. Votre numéro WhatsApp reste masqué en public.</p>
+      <div class="form-group"><label>Nom ou Nom Commercial *</label><input type="text" id="obName" class="form-control" placeholder="Ex: Éts Kasereka" /></div>
+      <div class="form-group"><label>Numéro WhatsApp (+243) *</label><input type="tel" id="obPhone" class="form-control" value="+243" /></div>
+      <div class="form-group"><label>Code PIN secret à 4 chiffres *</label><input type="password" id="obPin" maxlength="4" inputmode="numeric" class="form-control" placeholder="••••" /></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-light" onclick="goToStep(1)">← Retour</button><button class="btn btn-orange" onclick="goToStep(3)">Suivant →</button></div>
+    </div>
+    <div id="step3" class="hidden">
+      <h2>Vos Centres d'Intérêt</h2>
+      <label class="checkbox-row"><input type="checkbox" value="produits" checked /> 🛍️ Produits & Marchandises</label>
+      <label class="checkbox-row"><input type="checkbox" value="immobilier" checked /> 🏠 Immobilier (Parcelles & Maisons)</label>
+      <label class="checkbox-row"><input type="checkbox" value="btp" checked /> 🛠️ Services & Techniciens BTP</label>
+      <div style="background:#FFF3E8;padding:10px;border-radius:10px;font-size:12px;color:#9A3412;margin:12px 0;font-weight:700;">🎁 30 jours d'accès PRO illimités offerts !</div>
+      <button class="btn btn-orange" style="width:100%;padding:13px;" onclick="goToStep(4)">Découvrir les 3 Règles d'Or →</button>
+    </div>
+    <div id="step4" class="hidden">
+      <div id="slideBox" class="welcome-slide"></div>
+      <div style="display:flex;justify-content:center;gap:6px;margin:12px 0;" id="slideDots"></div>
+      <button id="slideNextBtn" class="btn btn-navy" style="width:100%;padding:13px;" onclick="nextWelcomeSlide()">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div class="brand"><div class="logo-ln" onclick="openAdminCheck()">LN</div><div><div class="brand-title">LezaNek <span id="memberCounterBadge" style="font-size:11px;font-weight:600;color:#FF6B00;"></span></div><div class="brand-sub">📍 <span id="currentLocationLabel">RDC</span> • <span id="proStatusText">PRO Gratuit</span></div></div></div>
+    <button class="badge-pro" onclick="openSubscriptionModal()">⭐ PRO / Tarif</button>
+  </div>
+  <div class="filter-bar"><select id="filterCity" onchange="renderFeed()"><option value="ALL">🇨🇩 Toute la RDC</option></select><input type="text" id="searchInput" placeholder="Rechercher..." oninput="renderFeed()" /></div>
+</header>
+
+<div class="flux-tabs">
+  <button id="tabDemandes" class="flux-tab active" onclick="switchFlux('demande')">🔍 Je cherche (Demandes)</button>
+  <button id="tabOffres" class="flux-tab" onclick="switchFlux('offre')">🏷️ Vitrine PRO (Offres)</button>
+</div>
+<div id="subBranchBar" class="sub-pills"></div>
+<main id="mainFeed" class="container"></main>
+<button class="fab" onclick="openPublishModal()">+ PUBLIER</button>
+
+<nav class="bottom-nav">
+  <button id="navProduits" class="nav-btn active" onclick="switchPole('produits')"><span class="ico">🛍️</span><span>Produits</span></button>
+  <button id="navImmobilier" class="nav-btn" onclick="switchPole('immobilier')"><span class="ico">🏠</span><span>Immobilier</span></button>
+  <button id="navBtp" class="nav-btn" onclick="switchPole('btp')"><span class="ico">🛠️</span><span>Techniciens BTP</span></button>
+  <button id="navProfil" class="nav-btn" onclick="switchPole('profil')"><span class="ico">👤</span><span>Mon Espace</span></button>
+</nav>
+
+<div id="publishModal" class="overlay hidden"><div class="modal"><div style="display:flex;justify-content:space-between;"><h2>Publier un besoin</h2><button class="btn btn-light btn-sm" onclick="closeModal('publishModal')">✕</button></div><p class="sub">Sur <strong id="pubLocText"></strong></p><div class="form-group"><label>Type</label><select id="pubFlux" class="form-control" onchange="updatePubSubBranches()"><option value="demande">🔍 Je cherche (Gratuit)</option><option value="offre">🏷️ Vitrine PRO</option></select></div><div class="form-group"><label>Pôle *</label><select id="pubPole" class="form-control" onchange="updatePubSubBranches()"><option value="produits">🛍️ Produits</option><option value="immobilier">🏠 Immobilier</option><option value="btp">🛠️ Techniciens BTP</option></select></div><div class="form-group"><select id="pubSubBranch" class="form-control"></select></div><div class="form-group"><label>Titre *</label><input type="text" id="pubTitle" class="form-control" /></div><div class="form-group"><label>Détails</label><textarea id="pubDesc" rows="2" class="form-control"></textarea></div><div class="form-group"><label>Photo / Vidéo</label><input type="file" id="pubMedia" accept="image/*,video/*" class="form-control" onchange="handleMediaUpload(event)" /><small id="mediaStatus" style="color:var(--green);font-weight:700;"></small></div><label id="anonRow" class="checkbox-row"><input type="checkbox" id="pubAnon" /> 🕵️ Mode Anonyme</label><button class="btn btn-green" style="width:100%;padding:14px;" onclick="submitPost()">PUBLIER</button></div></div>
+<div id="proposeModal" class="overlay hidden"><div class="modal"><div style="display:flex;justify-content:space-between;"><h2>Répondre en privé</h2><button class="btn btn-light btn-sm" onclick="closeModal('proposeModal')">✕</button></div><input type="hidden" id="targetPostId" /><div class="form-group"><label>Prix & disponibilité *</label><input type="text" id="propPrice" class="form-control" /></div><div class="form-group"><label>Message</label><textarea id="propMsg" rows="2" class="form-control"></textarea></div><button class="btn btn-orange" style="width:100%;padding:13px;" onclick="submitProposal()">Envoyer en privé</button></div></div>
+<div id="subModal" class="overlay hidden"><div class="modal"><div style="display:flex;justify-content:space-between;"><h2>Pass PRO LezaNek</h2><button class="btn btn-light btn-sm" onclick="closeModal('subModal')">✕</button></div><div style="background:#FFF3E8;padding:12px;border-radius:12px;margin-bottom:12px;"><div style="font-weight:900;">🎁 Lancement RDC</div><div style="font-size:13px;" id="trialDetailText">30 jours PRO gratuits.</div></div><div class="form-group"><label>Formule</label><select id="planSelect" class="form-control"><option value="1m">1 Mois — 2 $ / 5 000 FC</option><option value="3m">3 Mois — 5 $ / 12 500 FC</option></select></div><div class="form-group"><label>Mobile Money</label><select id="mmOperator" class="form-control"><option value="M-Pesa">Vodacom M-Pesa</option><option value="Airtel Money">Airtel Money</option><option value="Orange Money">Orange Money</option></select></div><button class="btn btn-orange" style="width:100%;padding:13px;" onclick="simulateMobileMoney()">Activer via USSD Push</button></div></div>
+<div id="adminModal" class="overlay hidden"><div class="modal"><div style="display:flex;justify-content:space-between;"><h2>⚙️ Admin</h2><button class="btn btn-light btn-sm" onclick="closeModal('adminModal')">✕</button></div><div class="stat-grid"><div class="stat-box"><div class="stat-val" id="admTotalUsers">148</div><div class="stat-lbl">Inscrits</div></div><div class="stat-box"><div class="stat-val" id="admTotalPosts">0</div><div class="stat-lbl">Annonces</div></div></div><div class="form-group"><label><input type="checkbox" id="admToggleCounter" onchange="togglePublicCounter()" /> Afficher compteur public</label></div><button class="btn btn-navy" style="width:100%;" onclick="closeModal('adminModal');renderFeed();">Fermer</button></div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
