@@ -219,7 +219,7 @@ function submitProposal() {
 function unlockWhatsApp(phone, title) {
   const cleanPhone = phone.replace(/[^0-9]/g, '');
   const text = encodeURIComponent(`Bonjour, je vous contacte depuis LezaNek au sujet de : "${title}"`);
-  window.open(`https://wa.me{cleanPhone}?text=${text}`, '_blank');
+  window.open("https://whatsapp.com" + cleanPhone + "&text=" + text, "_blank");
 }
 
 function toggleClosePost(id) {
@@ -236,7 +236,7 @@ function reportPost(id) {
 
 function shareWhatsApp(title, city) {
   const text = encodeURIComponent(`Découvrez cette annonce sur LezaNek (${city}) : ${title} — https://netlify.app`);
-  window.open(`https://wa.me{text}`, '_blank');
+    window.open("https://whatsapp.com" + text, "_blank");
 }
 
 function ratePro(postId) {
