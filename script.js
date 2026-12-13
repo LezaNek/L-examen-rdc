@@ -138,3 +138,117 @@ saveState = function() {
 };
 
 window.addEventListener("load", syncFromCloud);
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+function submitPost() {
+  const title = document.getElementById('pubTitle').value.trim();
+  if (!title) {
+    alert("Veuillez entrer un titre pour votre annonce.");
+    return;
+  }
+  const flux = document.getElementById('pubFlux').value;
+  const pole = document.getElementById('pubPole').value;
+  const branch = document.getElementById('pubSubBranch').value;
+  const desc = document.getElementById('pubDesc').value.trim();
+  const anon = document.getElementById('pubAnon').checked;
+
+  const newPost = {
+    id: "p_" + Date.now(),
+    flux,
+    pole,
+    branch,
+    title,
+    desc,
+    province: state.user.province,
+    city: state.user.city,
+    authorName: (flux === 'demande' && anon) ? `Membre Vérifié #${Math.floor(100 + Math.random() * 899)}` : state.user.name,
+    authorPhone: state.user.phone,
+    phone: state.user.phone,
+    anon: flux === 'demande' ? anon : false,
+    media: compressedMediaData ? compressedMediaData.data : null,
+    mediaType: compressedMediaData ? compressedMediaData.type : null,
+    createdAt: Date.now(),
+    closed: false,
+    reports: 0,
+    likes: 1,
+    proposals: []
+  };
+
+  state.posts.unshift(newPost);
+  saveState();
+  
+  document.getElementById('pubTitle').value = '';
+  document.getElementById('pubDesc').value = '';
+  compressedMediaData = null;
+  closeModal('publishModal');
+  
+  switchPole(pole);
+  switchFlux(flux);
+}
+
+function openProposeModal(postId) {
+  document.getElementById('propPostId').value = postId;
+  document.getElementById('proposeModal').classList.remove('hidden');
+}
+
+function submitProposal() {
+  const postId = document.getElementById('propPostId').value;
+  const price = document.getElementById('propPrice').value.trim();
+  const msg = document.getElementById('propMsg').value.trim();
+  if (!price || !msg) { alert("Indiquez votre prix et un message."); return; }
+  const post = state.posts.find(p => p.id === postId);
+  if (post) {
+    post.proposals = post.proposals || [];
+    post.proposals.push({
+      senderName: state.user.name,
+      senderPhone: state.user.phone,
+      senderLikes: 1,
+      price,
+      msg
+    });
+    saveState();
+    renderFeed();
+  }
+  document.getElementById('propPrice').value = '';
+  document.getElementById('propMsg').value = '';
+  closeModal('proposeModal');
+}
+
+function unlockWhatsApp(phone, title) {
+  const cleanPhone = phone.replace(/[^0-9]/g, '');
+  const text = encodeURIComponent(`Bonjour, je vous contacte depuis LezaNek au sujet de : "${title}"`);
+  window.open(`https://wa.me{cleanPhone}?text=${text}`, '_blank');
+}
+
+function toggleClosePost(id) {
+  const p = state.posts.find(x => x.id === id);
+  if (p) { p.closed = !p.closed; saveState(); renderFeed(); }
+}
+
+function reportPost(id) {
+  if (confirm("Signaler cette annonce comme inappropriée ?")) {
+    const p = state.posts.find(x => x.id === id);
+    if (p) { p.reports = (p.reports || 0) + 1; saveState(); renderFeed(); }
+  }
+}
+
+function shareWhatsApp(title, city) {
+  const text = encodeURIComponent(`Découvrez cette annonce sur LezaNek (${city}) : ${title} — https://netlify.app`);
+  window.open(`https://wa.me{text}`, '_blank');
+}
+
+function ratePro(postId) {
+  alert("Merci ! Votre vote de fiabilité a été enregistré.");
+}
+
+function openProModal() {
+  document.getElementById('proModal').classList.remove('hidden');
+}
+
+function renderProfile() {
+  const feed = document.getElementById('mainFeed');
+  const myPosts = state.posts.filter(p => p.authorPhone === state.user.phone);
+  feed.innerHTML = `<div class="card"><h3>👤 Mon Profil</h3><p><strong>${state.user.name}</strong> • ${state.user.phone}</p><p>📍 ${state.user.city} (${state.user.province})</p><p>Mes annonces publiées : <strong>${myPosts.length}</strong></p></div>`;
+}
