@@ -111,3 +111,30 @@ function renderFeed() {
 function openPublishModal() { document.getElementById('pubLocText').innerText = `${state.user.city} (${state.user.province})`; document.getElementById('pubPole').value = state.activePole === 'profil' ? 'produits' : state.activePole; document.getElementById('pubFlux').value = state.activeFlux; updatePubSubBranches(); compressedMediaData = null; document.getElementById('mediaStatus').innerText = ''; document.getElementById('publishModal').classList.remove('hidden'); }
 function updatePubSubBranches() { const pole = document.getElementById('pubPole').value, flux = document.getElementById('pubFlux').value; document.getElementById('anonRow').classList.toggle('hidden', flux === 'offre'); document.getElementById('pubSubBranch').innerHTML = POLES[pole].branches.filter(b => b !== 'Tout').map(b => `<option value="${b}">${b}</option>`).join(''); }
 function handleMediaUpload(e) { const file = e.target.files[0]; if (!file) return; const status = document.getElementById('mediaStatus'); if (file.type.startsWith('video/')) { const r = new FileReader(); r.onload = () => { compressedMediaData = { data: r.result, type: 'video' }; status.innerText = "✅ Vidéo prête"; }; r.readAsDataURL(file); return; } const img = new Image(), r = new FileReader(); r.onload = ev => { img.src = ev.target.result; img.onload = () => { const c = document.createElement('canvas'), s = Math.min(1, 720 / img.width); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', 0.62); compressedMediaData = { data: d, type: 'image' }; status.innerText = `✅ Photo (${Math.round((d.length * 3) / 4096)} Ko)`; }; }; r.readAsDataURL(file); }
+const SB_ID = "iadplixfhcjfktjvzbkw";
+const SB_URL = "https://" + SB_ID + ".supabase.co";
+const SB_KEY = "sb_publishable_vAtadlEyjdTvCUP0v8JT6Q_qCHUzZGR";
+const SB_H = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" };
+
+async function syncFromCloud() {
+  try {
+    const r = await fetch(SB_URL + "/rest/v1/posts?select=*&order=created_at.desc", { headers: SB_H });
+    if (r.ok) {
+      const rows = await r.json();
+      if (rows.length) {
+        state.posts = rows.map(x => ({ id: x.id, flux: x.flux, pole: x.pole, branch: x.branch, title: x.title, desc: x.desc, province: x.province, city: x.city, authorName: x.author_name, authorPhone: x.author_phone, phone: x.phone, anon: x.anon, media: x.media, mediaType: x.media_type, createdAt: Number(x.created_at), closed: x.closed, reports: x.reports || 0, likes: x.likes || 1, proposals: x.proposals || [] }));
+        localStorage.setItem('lezanek_state_v1', JSON.stringify(state));
+        renderFeed();
+      }
+    }
+  } catch (e) {}
+}
+
+const _origSave = saveState;
+saveState = function() {
+  _origSave();
+  const payload = state.posts.map(p => ({ id: p.id, flux: p.flux, pole: p.pole, branch: p.branch, title: p.title, desc: p.desc || "", province: p.province, city: p.city, author_name: p.authorName, author_phone: p.authorPhone || p.phone, phone: p.phone, anon: !!p.anon, media: p.media || null, media_type: p.mediaType || null, created_at: p.createdAt, closed: !!p.closed, reports: p.reports || 0, likes: p.likes || 1, proposals: p.proposals || [] }));
+  fetch(SB_URL + "/rest/v1/posts", { method: "POST", headers: SB_H, body: JSON.stringify(payload) }).catch(() => {});
+};
+
+window.addEventListener("load", syncFromCloud);
