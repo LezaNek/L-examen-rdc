@@ -83,13 +83,24 @@ function loadState() {
 }
 
 function saveState() { localStorage.setItem('lezanek_state_v1', JSON.stringify(state)); }
-
 function initGeoSelects() {
-  const obProv = document.getElementById('obProvince'), filterCity = document.getElementById('filterCity');
+  const obProv = document.getElementById('obProvince');
+  const filterCity = document.getElementById('filterCity');
+
   Object.keys(RDC_DATA).forEach(prov => {
     obProv.innerHTML += `<option value="${prov}">${prov}</option>`;
-    RDC_DATA[prov].forEach(c => { filterCity.innerHTML += `<option value="${c}">${c} (${prov})</option>`; });
+
+    const group = document.createElement('optgroup');
+    group.label = `📍 ${prov}`;
+    RDC_DATA[prov].forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      group.appendChild(opt);
+    });
+    filterCity.appendChild(group);
   });
+
   populateCities('obProvince', 'obCity');
 }
 
